@@ -1,935 +1,892 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Invoice Entry</title>
-    <style>
-        body {
-            font-family: 'Tahoma';
-            padding: 20px;
-            background: #f9f9f9;
-            font-weight: 300;
-            margin: 0;
-        }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sale Invoice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f5f6f2;
+    --paper-raised:#ffffff;
+    --ink:#1f2a24;
+    --ink-soft:#5b665f;
+    --line:#d9ddd3;
+    --line-strong:#1f2a24;
+    --amber:#8a5a2e;
+    --amber-tint:#f1e6d6;
+    --teal:#24534c;
+    --danger:#a13c2f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:#e9ebe4;
+    color:var(--ink);
+    padding:32px 16px 80px;
+  }
+  .app{
+    max-width:1000px;
+    margin:0 auto;
+  }
 
-        .wrapper {
-            width: 90%;
-            margin: auto;
-        }
+  /* ---------- Brand mark + toggle ---------- */
+  .app-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .brandmark{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .brandmark svg{ width:26px; height:26px; }
+  .brandmark span{
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:20px;
+    letter-spacing:0.2px;
+  }
+  .view-toggle{
+    display:flex;
+    border:1px solid var(--line-strong);
+    border-radius:999px;
+    overflow:hidden;
+  }
+  .view-toggle button{
+    border:none;
+    background:transparent;
+    padding:9px 20px;
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    color:var(--ink);
+  }
+  .view-toggle button.active{
+    background:var(--ink);
+    color:var(--paper);
+  }
 
-        .center {
-            text-align: center;
-        }
+  /* ---------- Cards / sections ---------- */
+  .card{
+    background:var(--paper-raised);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px 22px;
+    margin-bottom:18px;
+  }
+  .card h3{
+    margin:0 0 16px;
+    font-family:'Fraunces',serif;
+    font-weight:500;
+    font-size:16px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:14px 16px;
+  }
+  .field label{
+    display:block;
+    font-size:11px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+  }
+  .field label .req{ color:var(--amber); }
+  .field input, .field textarea{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    color:var(--ink);
+    background:#fbfbf9;
+  }
+  .field input:focus, .field textarea:focus{
+    outline:none;
+    border-color:var(--amber);
+    background:#fff;
+  }
+  .field textarea{ resize:vertical; min-height:44px; }
 
-        input[type="text"],
-        input[type="number"],
-        select {
-            padding: 6px;
-            margin: 3px;
-            border: 1px solid #aaa;
-            border-radius: 3px;
-            font-weight: 300;
-            font-size: 12px;
-        }
+  /* ---------- Item entry table ---------- */
+  .items-table-wrap{ overflow-x:auto; }
+  table.entry{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12.5px;
+    min-width:840px;
+  }
+  table.entry th{
+    text-align:left;
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:0.2px;
+    color:var(--ink-soft);
+    padding:6px 6px;
+    border-bottom:2px solid var(--ink);
+  }
+  table.entry td{
+    padding:5px 6px;
+    border-bottom:1px solid var(--line);
+    vertical-align:middle;
+  }
+  table.entry input{
+    width:100%;
+    padding:6px 7px;
+    border:1px solid var(--line);
+    border-radius:5px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+  }
+  table.entry input.item-name-input{ font-family:'Inter',sans-serif; }
+  table.entry input[readonly]{ background:#f1f2ee; color:var(--ink-soft); }
+  .remove-btn{
+    border:none;
+    background:none;
+    color:var(--danger);
+    font-size:17px;
+    cursor:pointer;
+    line-height:1;
+  }
+  .add-row-btn{
+    margin-top:12px;
+    border:1px dashed var(--ink-soft);
+    background:none;
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    font-size:12.5px;
+    font-weight:600;
+    padding:8px 14px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .add-row-btn:hover{ border-color:var(--amber); color:var(--amber); }
 
-        button {
-            padding: 8px 15px;
-            background-color: #2e8b57;
-            color: white;
-            border: none;
-            border-radius: 3px;
-            cursor: pointer;
-            margin: 5px 3px;
-            font-size: 13px;
-        }
+  .actions{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin:26px 0 10px;
+  }
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    padding:11px 26px;
+    border-radius:7px;
+    border:none;
+    cursor:pointer;
+  }
+  .btn-primary{ background:var(--ink); color:var(--paper); }
+  .btn-primary:hover{ background:var(--teal); }
+  .btn-ghost{ background:transparent; border:1px solid var(--line-strong); color:var(--ink); }
+  .btn-ghost:hover{ border-color:var(--danger); color:var(--danger); }
 
-        button:hover {
-            background-color: #26734d;
-        }
+  /* ================= INVOICE PREVIEW ================= */
+  #invoiceView{ display:none; }
+  #pdfContent{
+    background:#fff;
+    padding:34px 38px;
+    border:1px solid var(--line);
+    border-radius:2px;
+  }
+  .inv-meta-strip{
+    display:flex;
+    justify-content:flex-end;
+    gap:18px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    color:var(--ink-soft);
+    margin-bottom:14px;
+  }
+  .letterhead{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:14px;
+    margin-bottom:16px;
+  }
+  .letterhead .biz-name{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:25px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .letterhead .biz-name svg{ width:24px;height:24px; }
+  .letterhead .biz-sub{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-top:4px;
+    line-height:1.5;
+  }
+  .letterhead .doc-tag{
+    text-align:right;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+  }
+  .letterhead .doc-tag .doc-title{
+    font-family:'Fraunces',serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:19px;
+    color:var(--ink);
+    margin-bottom:4px;
+  }
 
-        .cancel-btn {
-            background-color: #dc3545;
-        }
+  .party-strip{
+    display:grid;
+    grid-template-columns:1.4fr 1fr 1fr;
+    gap:18px;
+    padding:14px 0 16px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:4px;
+  }
+  .party-strip .k{
+    font-size:9.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin-bottom:2px;
+  }
+  .party-strip .v{ font-size:12.5px; }
+  .party-strip .v.big{ font-size:14px; font-weight:600; }
 
-        .cancel-btn:hover {
-            background-color: #c82333;
-        }
+  table.preview{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:14px;
+    font-size:11.5px;
+  }
+  table.preview thead th{
+    background:var(--ink);
+    color:var(--paper);
+    font-weight:600;
+    font-size:9.5px;
+    letter-spacing:0.3px;
+    padding:7px 6px;
+    text-align:center;
+  }
+  table.preview thead th.al{ text-align:left; }
+  table.preview tbody td{
+    padding:6px 6px;
+    border-bottom:1px solid var(--line);
+    text-align:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+  }
+  table.preview tbody td.item-cell{
+    text-align:left;
+    font-family:'Inter',sans-serif;
+    font-size:11.5px;
+  }
+  table.preview tbody tr:nth-child(even){ background:#fafaf7; }
 
-        .toggle-buttons {
-            text-align: center;
-            margin-bottom: 15px;
-        }
+  tfoot.totals td{
+    border-top:2px solid var(--ink);
+    border-bottom:none;
+    padding:8px 6px;
+    font-weight:700;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    background:var(--amber-tint);
+  }
+  tfoot.totals td.al{ text-align:left; font-family:'Inter',sans-serif; }
 
-        .invoice-header-form {
-            background: white;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            padding: 15px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
+  .below-table{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:20px;
+    margin-top:16px;
+    padding-top:12px;
+  }
+  .words-remarks{ font-size:11px; color:var(--ink-soft); max-width:60%; line-height:1.6; }
+  .words-remarks .label{ font-weight:600; color:var(--ink); }
+  .grand-total-box{
+    border:2px solid var(--ink);
+    border-radius:6px;
+    padding:10px 18px;
+    text-align:right;
+    min-width:200px;
+  }
+  .grand-total-box .gt-label{
+    font-size:10px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin-bottom:2px;
+  }
+  .grand-total-box .gt-value{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:22px;
+  }
+  .payable-line{
+    display:flex;
+    justify-content:space-between;
+    font-size:11px;
+    margin-top:6px;
+    padding-top:6px;
+    border-top:1px dashed var(--line);
+  }
 
-        .form-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 10px;
-            align-items: center;
-        }
+  .wht-note{
+    font-size:10px;
+    color:var(--ink-soft);
+    margin-top:10px;
+    font-style:italic;
+  }
 
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            min-width: 200px;
-        }
+  .warranty-block{
+    margin-top:22px;
+    padding-top:12px;
+    border-top:1px solid var(--line);
+    font-size:9px;
+    color:var(--ink-soft);
+    line-height:1.6;
+  }
 
-        .form-group label {
-            font-size: 11px;
-            font-weight: 600;
-            margin-bottom: 3px;
-            color: #333;
-        }
+  .signature-row{
+    display:flex;
+    justify-content:flex-end;
+    gap:60px;
+    margin-top:30px;
+  }
+  .signature-row .sig{
+    text-align:center;
+    font-size:10px;
+    color:var(--ink-soft);
+    padding-top:34px;
+    border-top:1px solid var(--ink);
+    width:130px;
+  }
 
-        .items-entry-section {
-            background: white;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            padding: 15px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
+  #pdfButtonBar{
+    text-align:right;
+    margin-top:14px;
+  }
 
-        .items-entry-section h3 {
-            margin-top: 0;
-            color: #333;
-            font-size: 14px;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 8px;
-        }
+  @media print{
+    body{ background:#fff; padding:0; }
+    .app-head, #pdfButtonBar, #entryView{ display:none !important; }
+  }
 
-        .items-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-            font-size: 12px;
-        }
-
-        .items-table th {
-            background: #f5f5f5;
-            padding: 8px;
-            text-align: left;
-            border: 1px solid #ddd;
-            font-weight: 600;
-            color: #333;
-        }
-
-        .items-table td {
-            padding: 8px;
-            border: 1px solid #ddd;
-        }
-
-        .items-table input {
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        .add-item-btn {
-            background-color: #17a2b8;
-            margin-top: 10px;
-        }
-
-        .add-item-btn:hover {
-            background-color: #138496;
-        }
-
-        .actions {
-            text-align: center;
-            margin: 20px 0;
-        }
-
-        table,
-        thead {
-            width: 100%;
-            margin-top: 10px;
-            border-collapse: collapse;
-            border: 1px solid black;
-            page-break-inside: avoid;
-            font-size: 12px;
-            font-weight: 300;
-        }
-
-        th,
-        td {
-            padding: 5px;
-            text-align: center;
-            border: 1px solid black;
-        }
-
-        th {
-            font-size: 10px;
-            width: 10px;
-        }
-
-        th.itemname {
-            width: 30px !important;
-        }
-
-        .invoice-info {
-            display: flex;
-            justify-content: space-between;
-            font-size: 11px;
-            font-weight: 500;
-        }
-
-        .invoice-info p {
-            font-weight: 700;
-            margin: 4px 0;
-        }
-
-        .left,
-        .right {
-            width: 50%;
-        }
-
-        .right p {
-            font-size: 10px;
-        }
-
-        .invoice-container {
-            width: 100%;
-
-        }
-
-        .summary-table {
-            margin-left: auto;
-            width: 250px;
-            font-size: 10px;
-            font-weight: 300;
-        }
-
-        .summary-table td {
-            padding: 3px 5px;
-            border: none;
-        }
-
-        .summary {
-            margin-top: 10px;
-            text-align: right;
-        }
-
-        .summary-bottom {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 10px;
-            font-weight: bold;
-            padding: 10px;
-            border: 1px solid black;
-            font-size: 12px;
-        }
-
-        #pdfButtonContainer {
-            text-align: right;
-            margin: 10px 0;
-        }
-
-        #pdfContent {
-            display: block !important;
-            padding: 10mm;
-            box-sizing: border-box;
-        }
-
-        .print-mode hr,
-        .print-mode table {
-            border: none !important;
-            box-shadow: none !important;
-        }
-
-        .store-title {
-            font-weight: bold;
-            text-align: center;
-            font-size: 14px;
-            margin-bottom: 2px;
-        }
-
-        tfoot .footer-row td {
-            border: none;
-            background: #aeaeae8c;
-            padding: 5px 8px;
-            font-size: 10px;
-        }
-
-        .tax-note {
-            font-size: 12px;
-            margin-top: 3px;
-            font-weight: 300;
-            text-align: end;
-        }
-
-        .signature-section {
-            display: flex;
-            justify-content: flex-end;
-            gap: 40px;
-            margin-top: 10px;
-        }
-
-        .signature-label {
-            font-size: 10px;
-            font-weight: 600;
-        }
-    </style>
+  @media (max-width:640px){
+    .letterhead{ flex-direction:column; gap:10px; }
+    .letterhead .doc-tag{ text-align:left; }
+    .party-strip{ grid-template-columns:1fr; }
+    .below-table{ flex-direction:column; align-items:stretch; }
+    .words-remarks{ max-width:100%; }
+    #pdfContent{ padding:22px 16px; }
+  }
+</style>
 </head>
-
 <body>
-    <div class="wrapper">
-        <div class="toggle-buttons">
-            <button onclick="showSection('entry')">Invoice Entry</button>
-            <button onclick="showSection('invoice')">View Invoice</button>
-        </div>
+<div class="app">
 
-        <div id="entrySection">
-            <!-- Invoice Header Information -->
-            <div class="invoice-header-form">
-                <h3>Invoice Information</h3>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="invoiceNo">Invoice Number *</label>
-                        <input type="text" id="invoiceNo" placeholder="Enter Invoice Number" required />
-                    </div>
-                    <div class="form-group">
-                        <label for="invoiceDate">Date *</label>
-                        <input type="text" id="invoiceDate" placeholder="DD/MM/YYYY" required />
-                    </div>
-                    <div class="form-group">
-                        <label for="party">Party *</label>
-                        <input type="text" id="party" placeholder="Enter Party Name" required />
-                    </div>
-                    <div class="form-group">
-                        <label for="area">Area *</label>
-                        <input type="text" id="area" placeholder="Enter Area" required />
-                    </div>
-                </div>
+  <div class="app-head">
+    <div class="brandmark">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="9" width="18" height="10" rx="5" transform="rotate(-45 12 12)" stroke="#8a5a2e" stroke-width="1.6"/>
+        <path d="M7.5 16.5L12 12" stroke="#8a5a2e" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <span>Sale Invoice Builder</span>
+    </div>
+    <div class="view-toggle">
+      <button id="tabEntry" class="active" onclick="showSection('entry')">Entry</button>
+      <button id="tabInvoice" onclick="showSection('invoice')">Preview</button>
+    </div>
+  </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="address">Address</label>
-                        <input type="text" id="address" placeholder="Enter Address" />
-                    </div>
-                    <div class="form-group">
-                        <label for="booker">Booker</label>
-                        <input type="text" id="booker" placeholder="Enter Booker Name" />
-                    </div>
-                    <div class="form-group">
-                        <label for="salesman">Salesman</label>
-                        <input type="text" id="salesman" placeholder="Enter Salesman Name" />
-                    </div>
-                    <div class="form-group">
-                        <label for="license">License #</label>
-                        <input type="text" id="license" placeholder="Enter License Number" />
-                    </div>
-                </div>
-            </div>
+  <!-- ============ ENTRY VIEW ============ -->
+  <div id="entryView">
 
-            <!-- Items Entry Section -->
-            <div class="items-entry-section">
-                <h3>Items Details</h3>
-                <table class="items-table">
-                    <thead>
-                        <tr>
-                            <th style="width: 3%;">S#</th>
-                            <th style="width: 25%;">Item *</th>
-                            <th style="width: 15%;">Batch & EXP</th>
-                            <th style="width: 8%;">TP/RATE *</th>
-                            <th style="width: 6%;">QTY *</th>
-                            <th style="width: 6%;">BON</th>
-                            <th style="width: 6%;">TOTAL</th>
-                            <th style="width: 6%;">CTN</th>
-                            <th style="width: 6%;">PKT</th>
-                            <th style="width: 8%;">Discount %</th>
-                            <th style="width: 8%;">Sales Tax</th>
-                            <th style="width: 3%;"></th>
-                        </tr>
-                    </thead>
-                    <tbody id="itemsEntryBody">
-                        <!-- Items will be added here dynamically -->
-                        <tr class="item-row">
-                            <td>1</td>
-                            <td><input type="text" class="item-name" placeholder="Item name" required /></td>
-                            <td><input type="text" class="batch-exp" placeholder="Batch/EXP" /></td>
-                            <td><input type="number" class="tp-rate" step="0.01" placeholder="0.00" required /></td>
-                            <td><input type="number" class="qty" min="1" value="1" required /></td>
-                            <td><input type="number" class="bon" min="0" value="0" /></td>
-                            <td><input type="number" class="total" readonly /></td>
-                            <td><input type="number" class="ctn" min="0" value="0" /></td>
-                            <td><input type="number" class="pkt" min="0" value="0" /></td>
-                            <td><input type="number" class="discount" step="0.01" min="0" max="100" value="0" /></td>
-                            <td><input type="number" class="sales-tax" step="0.01" min="0" value="0" /></td>
-                            <td><button type="button" class="remove-btn" onclick="removeItem(this)">×</button></td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <button type="button" class="add-item-btn" onclick="addNewItemRow()">+ Add New Item</button>
-            </div>
-
-            <!-- Actions -->
-            <div class="actions">
-                <button onclick="generateInvoice()">Generate Invoice</button>
-                <button class="cancel-btn" onclick="clearForm()">Clear Form</button>
-            </div>
-        </div>
-
-        <!-- Invoice Preview Section -->
-        <div id="pdfContent" class="invoice-container">
-            <p style="display: flex; justify-content: flex-end; gap: 20px; font-size: 10px;">
-                <span>INV# <span id="invNoDisplay"></span></span>
-                <span>User: ADMINISTRATOR</span>
-                <span>Created: <span id="invDateDisplay"></span> <span id="invTimeDisplay"></span></span>
-            </p>
-
-            <p class="center bold-text" style="margin-bottom: 9px; font-size: 20px; font-weight: bold;">INVOICE</p>
-
-            <div class="invoice-info" style="border: 1px solid black; padding:5px 10px 5px 10px; margin-top: 10px;">
-                <div class="left">
-                    <div style="display:flex; align-items:center;">
-                        <div style="font-size:16px; font-weight:bold; display:flex;">
-                            INV# <span id="displayInvNo"></span>
-                        </div>
-                        <div style="font-size:12px; font-weight:bold; margin-left: 150px;display:flex; ">
-                            Date: <span id="displayDate"></span>
-                        </div>
-                    </div>
-                    <p>Party: <span id="displayParty"></span></p>
-                    <p>Area: <span id="displayArea"></span></p>
-                    <p>Address: <span id="displayAddress"></span></p>
-                </div>
-                <div class="right">
-                    <div class="invoice-info">
-                        <div class="left">
-                            <p>Booker: <span id="displayBooker"></span></p>
-                            <p>Saleman: <span id="displaySalesman"></span></p>
-                        </div>
-                        <div class="" style="text-align: end;">
-                            <p>License# <span id="displayLicense"></span></p>
-                            <p>.NULL.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th style="width: 4%;">S#</th>
-                        <th style="width: 25%;">ITEM</th>
-                        <th style="width: 10%;">BATCH & EXP</th>
-                        <th style="width: 8%;">TP/<br>RATE</th>
-                        <th colspan="5" style="width: 15%;">QUANTITY</th>
-                        <th style="width: 10%;">GROSS<br>AMT</th>
-                        <th style="width: 8%;">DISCOUNT</th>
-                        <th style="width: 8%;">TAX</th>
-                        <th style="width: 10%;">NET</th>
-                    </tr>
-                    <tr>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th style="width: 5%;">QTY</th>
-                        <th style="width: 5%;">BON</th>
-                        <th style="width: 5%;">TOTAL</th>
-                        <th style="width: 5%;">CTN</th>
-                        <th style="width: 5%;">PKT</th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody id="invoiceTableBody"></tbody>
-                <tfoot id="tableFooter">
-                    <!-- Footer totals will be inserted here dynamically -->
-                </tfoot>
-            </table>
-
-            <div class="tax-note" id="taxNote">
-                Withholding / Advance Tax u/s .On Net Total @ 02.50% on <span id="taxAmount">0.00</span> <span
-                    style="margin-left:20px;" id="taxValue">0.00</span>
-            </div>
-            <div
-                style="display: flex; justify-content: space-between; margin-top: 9px;  border-bottom: 1px solid black; font-size: 10px;">
-                <div class="amount-words" id="amountWords">
-                    Inv Total In Words: Zero Only.
-                </div>
-                <div style="font-weight: bold; font-size: 15px;">
-                    <strong>INV Total: <span id="invoiceTotal">0.00</span></strong>
-                </div>
-            </div>
-
-            <div class="signature-section">
-                <div class="signature-box" style="display: flex; gap: 40px;">
-                    <div class="signature-label">Cust. Sign</div>
-                    <div class="signature-label">Signature</div>
-                </div>
-            </div>
-        </div>
-
-        <div style="display: flex; justify-content: space-between; margin-top: 10rem;   font-size: 10px;">
-            <div class="amount-words" id="amountWords">
-                Inv Total In Words: Zero Only.
-            </div>
-            <div style="font-weight: bold; font-size: 15px;">
-                <strong>INV Total: <span id="invoiceTotal">0.00</span></strong>
-            </div>
-        </div>
-
-        <div id="pdfButtonContainer">
-            <button onclick="downloadPDF()">Download PDF</button>
-            <button class="cancel-btn" onclick="showSection('entry')">Back to Entry</button>
-        </div>
+    <div class="card">
+      <h3>Your business (letterhead)</h3>
+      <div class="grid">
+        <div class="field"><label>Business name</label><input type="text" id="bizName" placeholder="e.g. Al Hadeed Pharma" /></div>
+        <div class="field"><label>Address</label><input type="text" id="bizAddress" placeholder="Street, area, city" /></div>
+        <div class="field"><label>Phone / Fax</label><input type="text" id="bizPhone" placeholder="Ph: ..., Fax: ..." /></div>
+        <div class="field"><label>License / Reg #</label><input type="text" id="bizLicense" placeholder="Optional" /></div>
+        <div class="field"><label>Withholding tax %</label><input type="number" id="bizWht" step="0.1" value="2.5" /></div>
+        <div class="field"><label>Previous balance (Rs)</label><input type="number" id="prevBalance" step="0.01" value="0" /></div>
+      </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script>
-        // Global variables
-        let invoiceItems = [];
-        let currentInvoiceData = {};
+    <div class="card">
+      <h3>Invoice &amp; party details</h3>
+      <div class="grid">
+        <div class="field"><label>Invoice number <span class="req">*</span></label><input type="text" id="invoiceNo" placeholder="e.g. 8762" required /></div>
+        <div class="field"><label>Date <span class="req">*</span></label><input type="text" id="invoiceDate" placeholder="DD/MM/YYYY" required /></div>
+        <div class="field"><label>Party / customer <span class="req">*</span></label><input type="text" id="party" placeholder="Customer or pharmacy name" required /></div>
+        <div class="field"><label>City / area <span class="req">*</span></label><input type="text" id="area" placeholder="e.g. Kohat" required /></div>
+        <div class="field"><label>Address</label><input type="text" id="address" placeholder="Customer address" /></div>
+        <div class="field"><label>Booker</label><input type="text" id="booker" placeholder="Optional" /></div>
+        <div class="field"><label>Salesman</label><input type="text" id="salesman" placeholder="Optional" /></div>
+        <div class="field"><label>Customer license #</label><input type="text" id="license" placeholder="Optional" /></div>
+      </div>
+    </div>
 
-        // Set today's date by default
-        document.addEventListener('DOMContentLoaded', function () {
-            const today = new Date();
-            const formattedDate = today.toLocaleDateString('en-GB', {
-                day: '2-digit', month: '2-digit', year: 'numeric'
-            }).replace(/\//g, '/');
-            document.getElementById('invoiceDate').value = formattedDate;
+    <div class="card">
+      <h3>Items</h3>
+      <div class="items-table-wrap">
+        <table class="entry">
+          <thead>
+            <tr>
+              <th style="width:26px;">S#</th>
+              <th style="width:19%;">Item *</th>
+              <th style="width:12%;">Batch &amp; Exp</th>
+              <th style="width:8%;">Rate *</th>
+              <th style="width:6%;">Qty *</th>
+              <th style="width:6%;">Bonus</th>
+              <th style="width:7%;">Total Qty</th>
+              <th style="width:8%;">Disc %</th>
+              <th style="width:9%;">Sales Tax</th>
+              <th style="width:20px;"></th>
+            </tr>
+          </thead>
+          <tbody id="itemsEntryBody">
+            <tr class="item-row">
+              <td class="snum">1</td>
+              <td><input type="text" class="item-name item-name-input" placeholder="Item name" required /></td>
+              <td><input type="text" class="batch-exp" placeholder="B# / Exp" /></td>
+              <td><input type="number" class="tp-rate" step="0.01" placeholder="0.00" required /></td>
+              <td><input type="number" class="qty" min="1" value="1" required /></td>
+              <td><input type="number" class="bon" min="0" value="0" /></td>
+              <td><input type="number" class="total" readonly /></td>
+              <td><input type="number" class="discount" step="0.01" min="0" max="100" value="0" /></td>
+              <td><input type="number" class="sales-tax" step="0.01" min="0" value="0" /></td>
+              <td><button type="button" class="remove-btn" onclick="removeItem(this)">×</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button type="button" class="add-row-btn" onclick="addNewItemRow()">+ Add item</button>
+    </div>
 
-            // Auto-calculate total when qty or bon changes
-            document.getElementById('itemsEntryBody').addEventListener('input', function (e) {
-                if (e.target.classList.contains('qty') || e.target.classList.contains('bon')) {
-                    updateRowTotal(e.target.closest('tr'));
-                }
-            });
-        });
+    <div class="card">
+      <h3>Remarks</h3>
+      <div class="field"><textarea id="remarks" placeholder="Optional note printed on the invoice"></textarea></div>
+    </div>
 
-        function showSection(section) {
-            document.getElementById("entrySection").style.display = section === 'entry' ? 'block' : 'none';
-            document.getElementById("pdfContent").style.display = section === 'invoice' ? 'block' : 'none';
-            document.getElementById("pdfButtonContainer").style.display = section === 'invoice' ? 'block' : 'none';
-        }
+    <div class="actions">
+      <button class="btn btn-primary" onclick="generateInvoice()">Generate invoice</button>
+      <button class="btn btn-ghost" onclick="clearForm()">Clear form</button>
+    </div>
+  </div>
 
-        function addNewItemRow() {
-            const tbody = document.getElementById('itemsEntryBody');
-            const rows = tbody.querySelectorAll('.item-row');
-            const newRow = rows[0].cloneNode(true);
+  <!-- ============ INVOICE PREVIEW VIEW ============ -->
+  <div id="invoiceView">
+    <div id="pdfContent">
+      <div class="inv-meta-strip">
+        <span>INV# <span id="invNoDisplay"></span></span>
+        <span>Created <span id="invDateDisplay"></span> · <span id="invTimeDisplay"></span></span>
+      </div>
 
-            // Clear inputs
-            newRow.querySelector('.item-name').value = '';
-            newRow.querySelector('.batch-exp').value = '';
-            newRow.querySelector('.tp-rate').value = '';
-            newRow.querySelector('.qty').value = '1';
-            newRow.querySelector('.bon').value = '0';
-            newRow.querySelector('.total').value = '';
-            newRow.querySelector('.ctn').value = '0';
-            newRow.querySelector('.pkt').value = '0';
-            newRow.querySelector('.discount').value = '0';
-            newRow.querySelector('.sales-tax').value = '0';
+      <div class="letterhead">
+        <div>
+          <div class="biz-name">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="9" width="18" height="10" rx="5" transform="rotate(-45 12 12)" stroke="#8a5a2e" stroke-width="1.6"/>
+              <path d="M7.5 16.5L12 12" stroke="#8a5a2e" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span id="dispBizName">Business name</span>
+          </div>
+          <div class="biz-sub" id="dispBizSub"></div>
+        </div>
+        <div class="doc-tag">
+          <div class="doc-title">Sale Invoice</div>
+          INV# <span id="displayInvNo"></span><br/>
+          Date: <span id="displayDate"></span>
+        </div>
+      </div>
 
-            // Update serial number
-            newRow.cells[0].textContent = rows.length + 1;
+      <div class="party-strip">
+        <div>
+          <div class="k">Party</div>
+          <div class="v big" id="displayParty"></div>
+          <div class="v" id="displayAddress" style="margin-top:4px;color:var(--ink-soft);"></div>
+        </div>
+        <div>
+          <div class="k">City / area</div>
+          <div class="v" id="displayArea"></div>
+          <div class="k" style="margin-top:8px;">Booker</div>
+          <div class="v" id="displayBooker"></div>
+        </div>
+        <div>
+          <div class="k">Salesman</div>
+          <div class="v" id="displaySalesman"></div>
+          <div class="k" style="margin-top:8px;">License #</div>
+          <div class="v" id="displayLicense"></div>
+        </div>
+      </div>
 
-            tbody.appendChild(newRow);
-        }
-
-        function removeItem(button) {
-            const row = button.closest('tr');
-            const tbody = document.getElementById('itemsEntryBody');
-
-            if (tbody.querySelectorAll('.item-row').length > 1) {
-                row.remove();
-                // Update serial numbers
-                const rows = tbody.querySelectorAll('.item-row');
-                rows.forEach((row, index) => {
-                    row.cells[0].textContent = index + 1;
-                });
-            } else {
-                alert("At least one item is required");
-            }
-        }
-
-        function updateRowTotal(row) {
-            const qty = parseFloat(row.querySelector('.qty').value) || 0;
-            const bon = parseFloat(row.querySelector('.bon').value) || 0;
-            const total = qty + bon;
-            row.querySelector('.total').value = total;
-        }
-
-        function collectInvoiceData() {
-            // Collect header data
-            currentInvoiceData = {
-                invoiceNo: document.getElementById('invoiceNo').value,
-                invoiceDate: document.getElementById('invoiceDate').value,
-                party: document.getElementById('party').value || '198-AHMAD IPRAM PHARMA DISTRIBUTATION',
-                area: document.getElementById('area').value || '(ID:2746)',
-                address: document.getElementById('address').value || 'MEDICAL REP ACCOUNT',
-                booker: document.getElementById('booker').value || 'N/A',
-                salesman: document.getElementById('salesman').value || 'N/A',
-                license: document.getElementById('license').value || 'N/A'
-            };
-
-            // Collect items data
-            invoiceItems = [];
-            const rows = document.querySelectorAll('.item-row');
-
-            rows.forEach((row, index) => {
-                const itemName = row.querySelector('.item-name').value;
-                const tpRate = parseFloat(row.querySelector('.tp-rate').value) || 0;
-                const qty = parseFloat(row.querySelector('.qty').value) || 0;
-
-                if (itemName && tpRate > 0 && qty > 0) {
-                    const batchExp = row.querySelector('.batch-exp').value || generateBatchNo();
-                    const bon = parseFloat(row.querySelector('.bon').value) || 0;
-                    const totalQty = (parseFloat(row.querySelector('.total').value) || qty + bon);
-                    const ctn = parseFloat(row.querySelector('.ctn').value) || 0;
-                    const pkt = parseFloat(row.querySelector('.pkt').value) || 0;
-                    const discountPercent = parseFloat(row.querySelector('.discount').value) || 0;
-                    const salesTax = parseFloat(row.querySelector('.sales-tax').value) || 0;
-
-                    // Calculate financials
-                    const gross = qty * tpRate;
-                    const discVal = (discountPercent / 100) * gross;
-                    const netBeforeTax = gross - discVal;
-                    const whtTax = netBeforeTax * 0.025;
-                    const netAfterTax = netBeforeTax + salesTax;
-
-                    invoiceItems.push({
-                        id: index + 1,
-                        name: itemName,
-                        batch: batchExp,
-                        price: tpRate,
-                        qty: qty,
-                        bon: bon,
-                        totalQty: totalQty,
-                        ctn: ctn,
-                        pkt: pkt,
-                        gross: gross,
-                        discPercent: discountPercent,
-                        discVal: discVal,
-                        stax: salesTax,
-                        whtTax: whtTax,
-                        netBeforeTax: netBeforeTax,
-                        netAfterTax: netAfterTax
-                    });
-                }
-            });
-        }
-
-        function generateBatchNo() {
-            const chars = '0123456789ABCDEF';
-            let batch = '';
-            for (let i = 0; i < 4; i++) {
-                batch += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-            batch += ' ';
-            const month = Math.floor(Math.random() * 12) + 1;
-            const year = Math.floor(Math.random() * 5) + 25;
-            batch += `${month.toString().padStart(2, '0')}/${year}`;
-            return batch;
-        }
-
-        function validateForm() {
-            if (!currentInvoiceData.invoiceNo) {
-                alert("Please fill all required fields (Invoice Number)");
-                return false;
-            }
-            return true;
-        }
-
-        function generateInvoice() {
-            collectInvoiceData();
-
-            if (!validateForm()) {
-                return;
-            }
-
-            // Update invoice header display
-            document.getElementById('invNoDisplay').textContent = currentInvoiceData.invoiceNo;
-            document.getElementById('displayInvNo').textContent = currentInvoiceData.invoiceNo;
-            document.getElementById('displayDate').textContent = currentInvoiceData.invoiceDate;
-            document.getElementById('displayParty').textContent = currentInvoiceData.party;
-            document.getElementById('displayArea').textContent = currentInvoiceData.area;
-            document.getElementById('displayAddress').textContent = currentInvoiceData.address;
-            document.getElementById('displayBooker').textContent = currentInvoiceData.booker;
-            document.getElementById('displaySalesman').textContent = currentInvoiceData.salesman;
-            document.getElementById('displayLicense').textContent = currentInvoiceData.license;
-            // Set current date and time
-            const now = new Date();
-            const dateStr = now.toLocaleDateString('en-GB', {
-                day: '2-digit', month: '2-digit', year: 'numeric'
-            }).replace(/\//g, '/');
-            const timeStr = now.toLocaleTimeString('en-GB', {
-                hour: '2-digit', minute: '2-digit', hour12: true
-            });
-
-            document.getElementById('invDateDisplay').textContent = dateStr;
-            document.getElementById('invTimeDisplay').textContent = timeStr;
-
-            renderInvoice();
-            showSection('invoice');
-        }
-
-        function renderInvoice() {
-            const tbody = document.getElementById("invoiceTableBody");
-            tbody.innerHTML = "";
-
-            invoiceItems.forEach((item, index) => {
-                const row = document.createElement("tr");
-                row.innerHTML = `
-          <td>${index + 1}</td>
-          <td style="text-align: left; padding-left: 8px;">${item.name}</td>
-          <td>${item.batch}</td>
-          <td>${item.price.toFixed(2)}</td>
-          <td>${item.qty}</td>
-          <td>${item.bon}</td>
-          <td>${item.totalQty}</td>
-          <td>${item.ctn}</td>
-          <td>${item.pkt}</td>
-          <td>${item.gross.toFixed(2)}</td>
-          <td>${item.discPercent > 0 ? item.discPercent.toFixed(2) + '%' : ''}</td>
-          <td>WHT: ${item.whtTax.toFixed(2)}</td>
-          <td>${item.netBeforeTax.toFixed(2)}</td>
-        `;
-                tbody.appendChild(row);
-            });
-
-            updateFooterTotals();
-            updateInvoiceTotal();
-        }
-
-        function updateFooterTotals() {
-            const footer = document.getElementById("tableFooter");
-
-            if (invoiceItems.length === 0) {
-                footer.innerHTML = `
+      <table class="preview">
+        <thead>
           <tr>
-            <td colspan="2" style="font-weight: bold; text-align: left; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-            <td colspan="2" style="font-weight: bold; text-align: left; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-            <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-            <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-            <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-            <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-            <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-            <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-            <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-            <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-            <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
+            <th style="width:3%;">S#</th>
+            <th class="al" style="width:20%;">Product</th>
+            <th style="width:10%;">Batch/Exp</th>
+            <th style="width:6%;">Qty</th>
+            <th style="width:6%;">Bonus</th>
+            <th style="width:8%;">Rate</th>
+            <th style="width:10%;">Gross</th>
+            <th style="width:9%;">Disc %</th>
+            <th style="width:9%;">Sales Tax</th>
+            <th style="width:11%;">Net Amount</th>
           </tr>
-          <tr class="footer-row">
-            <td colspan="2" style="font-weight: bold; text-align: left;">Items: 0</td>
-            <td colspan="2" style="font-weight: bold; text-align: left;">&lt;&lt;INV# ${currentInvoiceData.invoiceNo}&gt;&gt;</td>
-            <td style="font-weight: bold; text-align: right;">0</td>
-            <td style="font-weight: bold; text-align: right;">0</td>
-            <td style="font-weight: bold; text-align: right;">0</td>
-            <td style="font-weight: bold; text-align: right;">0</td>
-            <td style="font-weight: bold; text-align: right;">0</td>
-            <td style="font-weight: bold; text-align: right;">0.00</td>
-            <td style="font-weight: bold; text-align: right;">0.00</td>
-            <td style="font-weight: bold; text-align: right;">0.00</td>
-            <td style="font-weight: bold; text-align: right;">0.00</td>
-          </tr>
-        `;
-                return;
-            }
+        </thead>
+        <tbody id="invoiceTableBody"></tbody>
+        <tfoot class="totals" id="tableFooter"></tfoot>
+      </table>
 
-            let totalQty = 0;
-            let totalBon = 0;
-            let totalQuantity = 0;
-            let totalCtn = 0;
-            let totalPkt = 0;
-            let totalGross = 0;
-            let totalDiscVal = 0;
-            let totalStax = 0;
-            let totalWhtTax = 0;
-            let totalNetBeforeTax = 0;
-            let totalNetAfterTax = 0;
+      <div class="wht-note" id="whtNote"></div>
 
-            invoiceItems.forEach(item => {
-                totalQty += item.qty;
-                totalBon += item.bon;
-                totalQuantity += item.totalQty;
-                totalCtn += item.ctn;
-                totalPkt += item.pkt;
-                totalGross += item.gross;
-                totalDiscVal += item.discVal;
-                totalStax += item.stax;
-                totalWhtTax += item.whtTax;
-                totalNetBeforeTax += item.netBeforeTax;
-                totalNetAfterTax += item.netAfterTax;
-            });
+      <div class="below-table">
+        <div class="words-remarks">
+          <span class="label">In words:</span> <span id="amountWords">Zero only.</span><br/>
+          <span id="remarksDisplay"></span>
+        </div>
+        <div>
+          <div class="grand-total-box">
+            <div class="gt-label">Invoice total</div>
+            <div class="gt-value">Rs <span id="invoiceTotal">0.00</span></div>
+          </div>
+          <div class="payable-line" id="payableLine" style="display:none;">
+            <span>Previous balance</span><span id="prevBalDisplay"></span>
+          </div>
+          <div class="payable-line" id="payableTotalLine" style="display:none; font-weight:700;">
+            <span>Payable amount</span><span id="payableDisplay"></span>
+          </div>
+        </div>
+      </div>
 
-            footer.innerHTML = `
-        <tr>
-          <td colspan="2" style="font-weight: bold; text-align: left; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-          <td colspan="2" style="font-weight: bold; text-align: left; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-          <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-          <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-          <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-          <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-          <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-          <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-          <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-          <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-          <td style="font-weight: bold; text-align: right; border: none;border-bottom: 1px solid black; padding:2px;"></td>
-        </tr>
-        <tr class="footer-row">
-          <td colspan="2" style="font-weight: bold; text-align: left;">Items: ${invoiceItems.length}</td>
-          <td colspan="2" style="font-weight: bold; text-align: left;">&lt;&lt;INV# ${currentInvoiceData.invoiceNo}&gt;&gt;</td>
-          <td style="font-weight: bold; text-align: right;">${totalQty}</td>
-          <td style="font-weight: bold; text-align: right;">${totalBon}</td>
-          <td style="font-weight: bold; text-align: right;">${totalQuantity}</td>
-          <td style="font-weight: bold; text-align: right;">${totalCtn}</td>
-          <td style="font-weight: bold; text-align: right;">${totalPkt}</td>
-          <td style="font-weight: bold; text-align: right;">${totalGross}</td>
-          <td style="font-weight: bold; text-align: right;">${totalDiscVal}</td>
-          <td style="font-weight: bold; text-align: right;">${totalWhtTax}</td>
-          <td style="font-weight: bold; text-align: right;">${totalNetBeforeTax}</td>
-        </tr>
-      `;
-        }
+      <div class="warranty-block" id="warrantyBlock"></div>
 
-        function updateInvoiceTotal() {
-            if (invoiceItems.length === 0) {
-                document.getElementById("invoiceTotal").textContent = "0.00";
-                document.getElementById("taxAmount").textContent = "0.00";
-                document.getElementById("taxValue").textContent = "0.00";
-                document.getElementById("amountWords").textContent = "Inv Total In Words: Zero Only.";
-                return;
-            }
+      <div class="signature-row">
+        <div class="sig">Customer signature</div>
+        <div class="sig">Authorised signature</div>
+      </div>
+    </div>
 
-            let totalNetBeforeTax = 0;
-            let totalWhtTax = 0;
-            let totalStax = 0;
+    <div id="pdfButtonBar">
+      <button class="btn btn-primary" onclick="downloadPDF()">Download PDF</button>
+      <button class="btn btn-ghost" onclick="showSection('entry')">Back to entry</button>
+    </div>
+  </div>
 
-            invoiceItems.forEach(item => {
-                totalNetBeforeTax += item.netBeforeTax;
-                totalWhtTax += item.whtTax;
-                totalStax += item.stax;
-            });
+</div>
 
-            const invoiceTotal = Math.round(totalNetBeforeTax) + Math.round(totalWhtTax) + Math.round(totalStax);
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+let invoiceItems = [];
+let currentInvoiceData = {};
 
-            document.getElementById("invoiceTotal").textContent = Math.round(invoiceTotal);
-            document.getElementById("taxAmount").textContent = totalNetBeforeTax.toFixed(2);
-            document.getElementById("taxValue").textContent = totalWhtTax.toFixed(2);
+document.addEventListener('DOMContentLoaded', function () {
+  const today = new Date();
+  document.getElementById('invoiceDate').value = today.toLocaleDateString('en-GB', {
+    day: '2-digit', month: '2-digit', year: 'numeric'
+  });
 
-            const amountInWords = numberToWords(Math.round(invoiceTotal));
-            document.getElementById("amountWords").textContent = `Inv Total In Words: ${amountInWords}`;
-        }
+  document.getElementById('itemsEntryBody').addEventListener('input', function (e) {
+    if (e.target.classList.contains('qty') || e.target.classList.contains('bon')) {
+      updateRowTotal(e.target.closest('tr'));
+    }
+  });
+});
 
-        function numberToWords(num) {
-            const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
-            const teens = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
-            const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+function showSection(section) {
+  const isEntry = section === 'entry';
+  document.getElementById('entryView').style.display = isEntry ? 'block' : 'none';
+  document.getElementById('invoiceView').style.display = isEntry ? 'none' : 'block';
+  document.getElementById('tabEntry').classList.toggle('active', isEntry);
+  document.getElementById('tabInvoice').classList.toggle('active', !isEntry);
+}
 
-            if (num === 0) return 'Zero';
+function addNewItemRow() {
+  const tbody = document.getElementById('itemsEntryBody');
+  const rows = tbody.querySelectorAll('.item-row');
+  const newRow = rows[0].cloneNode(true);
 
-            let words = '';
-            const integerPart = Math.floor(num);
-            const decimalPart = Math.round((num - integerPart) * 100);
+  newRow.querySelector('.item-name').value = '';
+  newRow.querySelector('.batch-exp').value = '';
+  newRow.querySelector('.tp-rate').value = '';
+  newRow.querySelector('.qty').value = '1';
+  newRow.querySelector('.bon').value = '0';
+  newRow.querySelector('.total').value = '';
+  newRow.querySelector('.discount').value = '0';
+  newRow.querySelector('.sales-tax').value = '0';
 
-            if (integerPart >= 1000) {
-                const thousands = Math.floor(integerPart / 1000);
-                if (thousands > 0) {
-                    words += numberToWords(thousands) + ' Thousand ';
-                }
-                const remainder = integerPart % 1000;
-                if (remainder > 0) {
-                    words += numberToWords(remainder);
-                }
-            } else if (integerPart >= 100) {
-                const hundreds = Math.floor(integerPart / 100);
-                words += ones[hundreds] + ' Hundred ';
-                const remainder = integerPart % 100;
-                if (remainder > 0) {
-                    words += numberToWords(remainder);
-                }
-            } else if (integerPart >= 20) {
-                const tensDigit = Math.floor(integerPart / 10);
-                words += tens[tensDigit];
-                const onesDigit = integerPart % 10;
-                if (onesDigit > 0) {
-                    words += ' ' + ones[onesDigit];
-                }
-            } else if (integerPart >= 10) {
-                words += teens[integerPart - 10];
-            } else if (integerPart > 0) {
-                words += ones[integerPart];
-            }
+  newRow.querySelector('.snum').textContent = rows.length + 1;
+  tbody.appendChild(newRow);
+}
 
-            if (decimalPart > 0) {
-                words += ' and ' + decimalPart + '/100';
-            }
+function removeItem(button) {
+  const row = button.closest('tr');
+  const tbody = document.getElementById('itemsEntryBody');
+  if (tbody.querySelectorAll('.item-row').length > 1) {
+    row.remove();
+    tbody.querySelectorAll('.item-row').forEach((r, i) => {
+      r.querySelector('.snum').textContent = i + 1;
+    });
+  } else {
+    alert('At least one item is required');
+  }
+}
 
-            return words.trim() + ' Only';
-        }
+function updateRowTotal(row) {
+  const qty = parseFloat(row.querySelector('.qty').value) || 0;
+  const bon = parseFloat(row.querySelector('.bon').value) || 0;
+  row.querySelector('.total').value = qty + bon;
+}
 
-        function downloadPDF() {
-            const pdfContent = document.getElementById("pdfContent");
-            pdfContent.classList.add("print-mode");
+function collectInvoiceData() {
+  currentInvoiceData = {
+    bizName: document.getElementById('bizName').value || 'Your Business Name',
+    bizAddress: document.getElementById('bizAddress').value,
+    bizPhone: document.getElementById('bizPhone').value,
+    bizLicense: document.getElementById('bizLicense').value,
+    wht: parseFloat(document.getElementById('bizWht').value) || 0,
+    prevBalance: parseFloat(document.getElementById('prevBalance').value) || 0,
+    remarks: document.getElementById('remarks').value,
 
-            pdfContent.offsetHeight; // 🔑 force layout refresh
+    invoiceNo: document.getElementById('invoiceNo').value,
+    invoiceDate: document.getElementById('invoiceDate').value,
+    party: document.getElementById('party').value,
+    area: document.getElementById('area').value,
+    address: document.getElementById('address').value,
+    booker: document.getElementById('booker').value || 'N/A',
+    salesman: document.getElementById('salesman').value || 'N/A',
+    license: document.getElementById('license').value || 'N/A'
+  };
 
-            html2pdf().set({
-                margin: 0.1,
-                filename: `invoice_${currentInvoiceData.invoiceNo}.pdf`,
-                image: { type: 'jpeg', quality: 1 },
-                html2canvas: { scale: 2, scrollY: 0 },
-                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
-            }).from(pdfContent).save().then(() => {
-                pdfContent.classList.remove("print-mode");
-            });
-        }
+  invoiceItems = [];
+  document.querySelectorAll('.item-row').forEach((row, index) => {
+    const itemName = row.querySelector('.item-name').value;
+    const rate = parseFloat(row.querySelector('.tp-rate').value) || 0;
+    const qty = parseFloat(row.querySelector('.qty').value) || 0;
+    if (!itemName || rate <= 0 || qty <= 0) return;
 
+    const batch = row.querySelector('.batch-exp').value || '-';
+    const bon = parseFloat(row.querySelector('.bon').value) || 0;
+    const totalQty = qty + bon;
+    const discPercent = parseFloat(row.querySelector('.discount').value) || 0;
+    const salesTax = parseFloat(row.querySelector('.sales-tax').value) || 0;
 
-        function clearForm() {
-            // Clear header fields
-            document.getElementById('invoiceNo').value = '';
-            document.getElementById('invoiceDate').value = new Date().toLocaleDateString('en-GB', {
-                day: '2-digit', month: '2-digit', year: 'numeric'
-            }).replace(/\//g, '/');
-            document.getElementById('party').value = '';
-            document.getElementById('area').value = '';
-            document.getElementById('address').value = '';
-            document.getElementById('booker').value = '';
-            document.getElementById('salesman').value = '';
-            document.getElementById('license').value = '';
+    const gross = qty * rate;
+    const discVal = (discPercent / 100) * gross;
+    const netAmount = gross - discVal + salesTax;
 
-            // Clear items (keep only first row)
-            const tbody = document.getElementById('itemsEntryBody');
-            const firstRow = tbody.querySelector('.item-row');
+    invoiceItems.push({
+      id: index + 1, name: itemName, batch, rate, qty, bon, totalQty,
+      gross, discPercent, discVal, salesTax, netAmount
+    });
+  });
+}
 
-            // Clear first row
-            firstRow.querySelector('.item-name').value = '';
-            firstRow.querySelector('.batch-exp').value = '';
-            firstRow.querySelector('.tp-rate').value = '';
-            firstRow.querySelector('.qty').value = '1';
-            firstRow.querySelector('.bon').value = '0';
-            firstRow.querySelector('.total').value = '';
-            firstRow.querySelector('.ctn').value = '0';
-            firstRow.querySelector('.pkt').value = '0';
-            firstRow.querySelector('.discount').value = '0';
-            firstRow.querySelector('.sales-tax').value = '0';
+function validateForm() {
+  if (!currentInvoiceData.invoiceNo || !currentInvoiceData.party || !currentInvoiceData.area || !currentInvoiceData.invoiceDate) {
+    alert('Please fill invoice number, date, party and city/area.');
+    return false;
+  }
+  if (invoiceItems.length === 0) {
+    alert('Add at least one item with a name, rate and quantity.');
+    return false;
+  }
+  return true;
+}
 
-            // Remove additional rows
-            const additionalRows = tbody.querySelectorAll('.item-row:not(:first-child)');
-            additionalRows.forEach(row => row.remove());
+function generateInvoice() {
+  collectInvoiceData();
+  if (!validateForm()) return;
 
-            invoiceItems = [];
-            currentInvoiceData = {};
+  document.getElementById('invNoDisplay').textContent = currentInvoiceData.invoiceNo;
+  document.getElementById('displayInvNo').textContent = currentInvoiceData.invoiceNo;
+  document.getElementById('displayDate').textContent = currentInvoiceData.invoiceDate;
+  document.getElementById('displayParty').textContent = currentInvoiceData.party;
+  document.getElementById('displayArea').textContent = currentInvoiceData.area;
+  document.getElementById('displayAddress').textContent = currentInvoiceData.address;
+  document.getElementById('displayBooker').textContent = currentInvoiceData.booker;
+  document.getElementById('displaySalesman').textContent = currentInvoiceData.salesman;
+  document.getElementById('displayLicense').textContent = currentInvoiceData.license;
 
-            alert("Form cleared!");
-        }
-    </script>
+  document.getElementById('dispBizName').textContent = currentInvoiceData.bizName;
+  const subParts = [currentInvoiceData.bizAddress, currentInvoiceData.bizPhone].filter(Boolean);
+  document.getElementById('dispBizSub').textContent = subParts.join(' · ');
+
+  const now = new Date();
+  document.getElementById('invDateDisplay').textContent = now.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  document.getElementById('invTimeDisplay').textContent = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+  document.getElementById('remarksDisplay').textContent = currentInvoiceData.remarks ? ('Remarks: ' + currentInvoiceData.remarks) : '';
+
+  document.getElementById('warrantyBlock').textContent = currentInvoiceData.bizLicense
+    ? `This invoice is issued by ${currentInvoiceData.bizName} (Reg./License # ${currentInvoiceData.bizLicense}). Goods once sold are subject to the seller's standard return and expiry policy. Please report any discrepancy within 24 hours of receipt.`
+    : `Goods once sold are subject to the seller's standard return and expiry policy. Please report any discrepancy within 24 hours of receipt.`;
+
+  renderInvoice();
+  showSection('invoice');
+}
+
+function renderInvoice() {
+  const tbody = document.getElementById('invoiceTableBody');
+  tbody.innerHTML = '';
+
+  invoiceItems.forEach((item, i) => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${i + 1}</td>
+      <td class="item-cell">${item.name}</td>
+      <td>${item.batch}</td>
+      <td>${item.qty}</td>
+      <td>${item.bon}</td>
+      <td>${item.rate.toFixed(2)}</td>
+      <td>${item.gross.toFixed(2)}</td>
+      <td>${item.discPercent > 0 ? item.discPercent.toFixed(2) + '%' : '-'}</td>
+      <td>${item.salesTax > 0 ? item.salesTax.toFixed(2) : '-'}</td>
+      <td>${item.netAmount.toFixed(2)}</td>
+    `;
+    tbody.appendChild(row);
+  });
+
+  updateFooterTotals();
+  updateInvoiceTotal();
+}
+
+function updateFooterTotals() {
+  const footer = document.getElementById('tableFooter');
+  const totals = invoiceItems.reduce((acc, item) => {
+    acc.qty += item.qty;
+    acc.bon += item.bon;
+    acc.gross += item.gross;
+    acc.disc += item.discVal;
+    acc.tax += item.salesTax;
+    acc.net += item.netAmount;
+    return acc;
+  }, { qty: 0, bon: 0, gross: 0, disc: 0, tax: 0, net: 0 });
+
+  footer.innerHTML = `
+    <tr>
+      <td colspan="3" class="al">Items: ${invoiceItems.length}</td>
+      <td>${totals.qty}</td>
+      <td>${totals.bon}</td>
+      <td></td>
+      <td>${totals.gross.toFixed(2)}</td>
+      <td>${totals.disc.toFixed(2)}</td>
+      <td>${totals.tax.toFixed(2)}</td>
+      <td>${totals.net.toFixed(2)}</td>
+    </tr>
+  `;
+}
+
+function updateInvoiceTotal() {
+  const netTotal = invoiceItems.reduce((s, i) => s + i.netAmount, 0);
+  const invoiceTotal = Math.round(netTotal);
+
+  document.getElementById('invoiceTotal').textContent = invoiceTotal.toLocaleString();
+  document.getElementById('amountWords').textContent = numberToWords(invoiceTotal) + '.';
+
+  const wht = currentInvoiceData.wht || 0;
+  if (wht > 0) {
+    const whtVal = Math.round(netTotal * (wht / 100));
+    document.getElementById('whtNote').textContent = `Withholding / advance tax note: @ ${wht.toFixed(2)}% on Rs ${netTotal.toFixed(2)} = Rs ${whtVal.toLocaleString()} (informational — shown separately, not deducted above).`;
+  } else {
+    document.getElementById('whtNote').textContent = '';
+  }
+
+  const prevBalance = currentInvoiceData.prevBalance || 0;
+  if (prevBalance !== 0) {
+    document.getElementById('payableLine').style.display = 'flex';
+    document.getElementById('payableTotalLine').style.display = 'flex';
+    document.getElementById('prevBalDisplay').textContent = 'Rs ' + prevBalance.toLocaleString();
+    document.getElementById('payableDisplay').textContent = 'Rs ' + (invoiceTotal + prevBalance).toLocaleString();
+  } else {
+    document.getElementById('payableLine').style.display = 'none';
+    document.getElementById('payableTotalLine').style.display = 'none';
+  }
+}
+
+function numberToWords(num) {
+  const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+  const teens = ['Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+  if (num === 0) return 'Zero only';
+
+  function chunk(n) {
+    let s = '';
+    if (n >= 100) {
+      s += ones[Math.floor(n / 100)] + ' Hundred ';
+      n %= 100;
+    }
+    if (n >= 20) {
+      s += tens[Math.floor(n / 10)] + ' ';
+      n %= 10;
+      if (n > 0) s += ones[n] + ' ';
+    } else if (n >= 10) {
+      s += teens[n - 10] + ' ';
+    } else if (n > 0) {
+      s += ones[n] + ' ';
+    }
+    return s;
+  }
+
+  let n = Math.floor(num);
+  let words = '';
+  if (n >= 10000000) { words += chunk(Math.floor(n / 10000000)) + 'Crore '; n %= 10000000; }
+  if (n >= 100000) { words += chunk(Math.floor(n / 100000)) + 'Lakh '; n %= 100000; }
+  if (n >= 1000) { words += chunk(Math.floor(n / 1000)) + 'Thousand '; n %= 1000; }
+  if (n > 0) words += chunk(n);
+
+  return 'Rupees ' + words.trim() + ' only';
+}
+
+function downloadPDF() {
+  const el = document.getElementById('pdfContent');
+  html2pdf().set({
+    margin: 0.15,
+    filename: `invoice_${currentInvoiceData.invoiceNo || 'draft'}.pdf`,
+    image: { type: 'jpeg', quality: 1 },
+    html2canvas: { scale: 2, scrollY: 0 },
+    jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+  }).from(el).save();
+}
+
+function clearForm() {
+  document.getElementById('invoiceNo').value = '';
+  document.getElementById('invoiceDate').value = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  ['party', 'area', 'address', 'booker', 'salesman', 'license', 'remarks'].forEach(id => document.getElementById(id).value = '');
+
+  const tbody = document.getElementById('itemsEntryBody');
+  const first = tbody.querySelector('.item-row');
+  first.querySelector('.item-name').value = '';
+  first.querySelector('.batch-exp').value = '';
+  first.querySelector('.tp-rate').value = '';
+  first.querySelector('.qty').value = '1';
+  first.querySelector('.bon').value = '0';
+  first.querySelector('.total').value = '';
+  first.querySelector('.discount').value = '0';
+  first.querySelector('.sales-tax').value = '0';
+
+  tbody.querySelectorAll('.item-row:not(:first-child)').forEach(r => r.remove());
+
+  invoiceItems = [];
+  currentInvoiceData = {};
+}
+</script>
 </body>
-
 </html>
